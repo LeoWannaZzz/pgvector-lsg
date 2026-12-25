@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="740" viewBox="0 0 1060 740" version="1.1">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#526F88" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#A44F4F" />
+    </marker>
+    <marker id="arr-path" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 1 1.4 L 9.2 5 L 1 8.6 z" fill="#8E3E3E" />
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1058" height="738" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+
+  <!-- Header & Legend -->
+  <text x="34" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#25324A">Unified LSG Architecture &amp; Dual-Use Layer Design</text>
+
+  <circle cx="584" cy="36" r="7.5" fill="#F3DFDF" stroke="#A44F4F" stroke-width="1.5" />
+  <text x="597" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="500" fill="#25324A">Sample (<tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">S</tspan>)</text>
+
+  <circle cx="696" cy="36" r="7.5" fill="#DFEAF4" stroke="#526F88" stroke-width="1.5" />
+  <text x="709" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="500" fill="#25324A">Base Node</text>
+
+  <circle cx="808" cy="36" r="9.5" fill="#FFFFFF" stroke="#8E3E3E" stroke-width="1.6" />
+  <circle cx="808" cy="36" r="6" fill="#F3DFDF" stroke="#8E3E3E" stroke-width="1.3" />
+  <text x="823" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="500" fill="#25324A">Entry <tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">e</tspan></text>
+
+  <polygon points="904.0,26.5 913.5,36.0 904.0,45.5 894.5,36.0" fill="#F7E9E9" stroke="#8E3E3E" stroke-width="1.6" />
+  <text x="904.0" y="40.5" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="11" font-weight="700" font-style="italic" fill="#8E3E3E">q</text>
+  <text x="919" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="500" fill="#25324A">Query Vector</text>
+
+  <line x1="34" y1="58" x2="1026" y2="58" stroke="#E8EDF2" stroke-width="1" />
+
+  <!-- Layer Planes -->
+  <polygon points="230.0,584.0 794.0,584.0 794.0,588.0 230.0,588.0" fill="#526F88" opacity="0.16" />
+  <polygon points="176.0,392.0 740.0,392.0 794.0,584.0 230.0,584.0" fill="#F2F6FA" stroke="#526F88" stroke-width="1.35" stroke-linejoin="round" />
+
+  <polygon points="230.0,344.0 794.0,344.0 794.0,348.0 230.0,348.0" fill="#A44F4F" opacity="0.16" />
+  <polygon points="176.0,152.0 740.0,152.0 794.0,344.0 230.0,344.0" fill="#FCF4F4" stroke="#A44F4F" stroke-width="1.35" stroke-linejoin="round" />
+
+  <!-- Local search halo around q -->
+  <ellipse cx="640.0" cy="488.1" rx="74" ry="48" fill="#F7E9E9" fill-opacity="0.72" stroke="#8E3E3E" stroke-width="1.15" stroke-dasharray="4,3" />
+
+  <!-- Top Entry Point Pill -->
+  <rect x="176" y="82" width="234" height="36" rx="18" fill="#FCF4F4" stroke="#8E3E3E" stroke-width="1.6" />
+  <text x="293" y="105" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="600" fill="#25324A">Entry Point <tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic" fill="#8E3E3E" font-weight="700">e</tspan> = argmax<tspan dy="3" font-size="9" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">s∈S</tspan><tspan dy="-3"> </tspan><tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic" fill="#8E3E3E" font-weight="700">μ</tspan><tspan dy="3" font-size="9" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic" fill="#8E3E3E" font-weight="700">s</tspan></text>
+  <line x1="284.6" y1="118" x2="284.6" y2="196.3" stroke="#8E3E3E" stroke-width="2.0" marker-end="url(#arr-path)" />
+
+  <!-- Cross-Layer Vertical Mapping -->
+  <line x1="284.6" y1="217.3" x2="284.6" y2="457.3" stroke="#9AA6B4" stroke-width="1.2" stroke-dasharray="3.5,3.5" opacity="0.80" />
+  <line x1="425.8" y1="198.1" x2="425.8" y2="438.1" stroke="#9AA6B4" stroke-width="1.2" stroke-dasharray="3.5,3.5" opacity="0.80" />
+  <line x1="406.6" y1="290.2" x2="406.6" y2="530.2" stroke="#9AA6B4" stroke-width="1.2" stroke-dasharray="3.5,3.5" opacity="0.80" />
+  <line x1="579.0" y1="221.1" x2="579.0" y2="461.1" stroke="#9AA6B4" stroke-width="1.2" stroke-dasharray="3.5,3.5" opacity="0.80" />
+  <line x1="686.5" y1="282.6" x2="686.5" y2="522.6" stroke="#9AA6B4" stroke-width="1.2" stroke-dasharray="3.5,3.5" opacity="0.80" />
+  <rect x="404" y="357" width="152" height="20" rx="4" fill="#FFFFFF" />
+  <text x="480" y="371" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11" font-weight="500" fill="#5A697D">Shared Node Mapping</text>
+
+  <!-- L1 Edges -->
+  <line x1="284.6" y1="217.3" x2="425.8" y2="198.1" stroke="#7C90A4" stroke-width="1.55" />
+  <line x1="284.6" y1="217.3" x2="406.6" y2="290.2" stroke="#7C90A4" stroke-width="1.55" />
+  <line x1="425.8" y1="198.1" x2="406.6" y2="290.2" stroke="#7C90A4" stroke-width="1.55" />
+  <line x1="425.8" y1="198.1" x2="579.0" y2="221.1" stroke="#7C90A4" stroke-width="1.55" />
+  <line x1="406.6" y1="290.2" x2="579.0" y2="221.1" stroke="#7C90A4" stroke-width="1.55" />
+  <line x1="406.6" y1="290.2" x2="686.5" y2="282.6" stroke="#7C90A4" stroke-width="1.55" />
+  <line x1="579.0" y1="221.1" x2="686.5" y2="282.6" stroke="#7C90A4" stroke-width="1.55" />
+
+  <!-- L0 Edges -->
+  <line x1="252.6" y1="534.1" x2="284.6" y2="457.3" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="252.6" y1="534.1" x2="357.7" y2="476.5" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="252.6" y1="534.1" x2="406.6" y2="530.2" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="284.6" y1="457.3" x2="357.7" y2="476.5" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="284.6" y1="457.3" x2="425.8" y2="438.1" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="357.7" y1="476.5" x2="425.8" y2="438.1" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="357.7" y1="476.5" x2="406.6" y2="530.2" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="357.7" y1="476.5" x2="488.2" y2="499.5" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="425.8" y1="438.1" x2="502.6" y2="430.4" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="425.8" y1="438.1" x2="488.2" y2="499.5" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="406.6" y1="530.2" x2="488.2" y2="499.5" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="406.6" y1="530.2" x2="525.9" y2="553.3" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="488.2" y1="499.5" x2="502.6" y2="430.4" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="488.2" y1="499.5" x2="579.0" y2="461.1" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="488.2" y1="499.5" x2="525.9" y2="553.3" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="488.2" y1="499.5" x2="598.4" y2="530.2" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="502.6" y1="430.4" x2="614.4" y2="426.6" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="502.6" y1="430.4" x2="579.0" y2="461.1" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="579.0" y1="461.1" x2="614.4" y2="426.6" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="579.0" y1="461.1" x2="702.0" y2="457.3" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="579.0" y1="461.1" x2="598.4" y2="530.2" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="579.0" y1="461.1" x2="686.5" y2="522.6" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="525.9" y1="553.3" x2="598.4" y2="530.2" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="614.4" y1="426.6" x2="702.0" y2="457.3" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="598.4" y1="530.2" x2="686.5" y2="522.6" stroke="#7C90A4" stroke-width="1.3" />
+  <line x1="702.0" y1="457.3" x2="686.5" y2="522.6" stroke="#7C90A4" stroke-width="1.3" />
+
+  <!-- Query Search Path -->
+  <line x1="302.6" y1="215.3" x2="409.8" y2="200.1" stroke="#8E3E3E" stroke-width="2.9" marker-end="url(#arr-path)" />
+  <line x1="439.8" y1="201.1" x2="563.0" y2="218.1" stroke="#8E3E3E" stroke-width="2.9" marker-end="url(#arr-path)" />
+  <line x1="579.0" y1="236.1" x2="579.0" y2="444.1" stroke="#8E3E3E" stroke-width="2.7" stroke-dasharray="6,3.5" marker-end="url(#arr-path)" />
+  <line x1="593.0" y1="460.1" x2="687.0" y2="458.3" stroke="#8E3E3E" stroke-width="2.6" marker-end="url(#arr-path)" />
+  <line x1="590.0" y1="470.1" x2="672.5" y2="512.6" stroke="#8E3E3E" stroke-width="2.6" marker-end="url(#arr-path)" />
+
+  <!-- L1 Nodes -->
+  <circle cx="284.6" cy="217.3" r="18.5" fill="#FFFFFF" stroke="#8E3E3E" stroke-width="1.8" />
+  <circle cx="284.6" cy="217.3" r="14.0" fill="#F3DFDF" stroke="#8E3E3E" stroke-width="2.0" />
+  <text x="284.6" y="221.3" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">1</tspan></text>
+
+  <circle cx="425.8" cy="198.1" r="14.0" fill="#F7E9E9" stroke="#8E3E3E" stroke-width="2.0" />
+  <text x="425.8" y="202.1" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">2</tspan></text>
+
+  <circle cx="406.6" cy="290.2" r="14.0" fill="#F3DFDF" stroke="#A44F4F" stroke-width="1.6" />
+  <text x="406.6" y="294.2" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">3</tspan></text>
+
+  <circle cx="579.0" cy="221.1" r="14.0" fill="#F7E9E9" stroke="#8E3E3E" stroke-width="2.0" />
+  <text x="579.0" y="225.1" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">4</tspan></text>
+
+  <circle cx="686.5" cy="282.6" r="14.0" fill="#F3DFDF" stroke="#A44F4F" stroke-width="1.6" />
+  <text x="686.5" y="286.6" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">5</tspan></text>
+
+  <!-- L0 Nodes -->
+  <circle cx="284.6" cy="457.3" r="13.0" fill="#F3DFDF" stroke="#A44F4F" stroke-width="1.6" />
+  <text x="284.6" y="461.3" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">1</tspan></text>
+
+  <circle cx="425.8" cy="438.1" r="13.0" fill="#F3DFDF" stroke="#A44F4F" stroke-width="1.6" />
+  <text x="425.8" y="442.1" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">2</tspan></text>
+
+  <circle cx="406.6" cy="530.2" r="13.0" fill="#F3DFDF" stroke="#A44F4F" stroke-width="1.6" />
+  <text x="406.6" y="534.2" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">3</tspan></text>
+
+  <circle cx="579.0" cy="461.1" r="13.0" fill="#F7E9E9" stroke="#8E3E3E" stroke-width="2.0" />
+  <text x="579.0" y="465.1" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">4</tspan></text>
+
+  <circle cx="686.5" cy="522.6" r="13.0" fill="#F7E9E9" stroke="#8E3E3E" stroke-width="2.0" />
+  <text x="686.5" y="526.6" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">5</tspan></text>
+
+  <circle cx="252.6" cy="534.1" r="12.5" fill="#DFEAF4" stroke="#526F88" stroke-width="1.6" />
+  <text x="252.6" y="538.1" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">v</tspan><tspan dy="3" font-size="9">1</tspan></text>
+
+  <circle cx="357.7" cy="476.5" r="12.5" fill="#DFEAF4" stroke="#526F88" stroke-width="1.6" />
+  <text x="357.7" y="480.5" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">v</tspan><tspan dy="3" font-size="9">2</tspan></text>
+
+  <circle cx="488.2" cy="499.5" r="12.5" fill="#DFEAF4" stroke="#526F88" stroke-width="1.6" />
+  <text x="488.2" y="503.5" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">v</tspan><tspan dy="3" font-size="9">3</tspan></text>
+
+  <circle cx="502.6" cy="430.4" r="12.5" fill="#DFEAF4" stroke="#526F88" stroke-width="1.6" />
+  <text x="502.6" y="434.4" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">v</tspan><tspan dy="3" font-size="9">4</tspan></text>
+
+  <circle cx="525.9" cy="553.3" r="12.5" fill="#DFEAF4" stroke="#526F88" stroke-width="1.6" />
+  <text x="525.9" y="557.3" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">v</tspan><tspan dy="3" font-size="9">5</tspan></text>
+
+  <circle cx="614.4" cy="426.6" r="12.5" fill="#DFEAF4" stroke="#526F88" stroke-width="1.6" />
+  <text x="614.4" y="430.6" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">v</tspan><tspan dy="3" font-size="9">6</tspan></text>
+
+  <circle cx="598.4" cy="530.2" r="12.5" fill="#DFEAF4" stroke="#526F88" stroke-width="1.6" />
+  <text x="598.4" y="534.2" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">v</tspan><tspan dy="3" font-size="9">7</tspan></text>
+
+  <circle cx="702.0" cy="457.3" r="12.5" fill="#F7E9E9" stroke="#8E3E3E" stroke-width="2.0" />
+  <text x="702.0" y="461.3" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" fill="#25324A"><tspan font-style="italic">v</tspan><tspan dy="3" font-size="9">8</tspan></text>
+
+  <!-- Query Diamond -->
+  <polygon points="648.0,473.1 661.0,486.1 648.0,499.1 635.0,486.1" fill="#F7E9E9" stroke="#8E3E3E" stroke-width="2.0" />
+  <text x="648.0" y="490.6" text-anchor="middle" font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-size="13" font-weight="700" font-style="italic" fill="#8E3E3E">q</text>
+
+  <!-- Left Layer Annotations -->
+  <text x="34" y="96" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="15.5" font-weight="700" fill="#25324A">Logical Entry</text>
+  <text x="34" y="115" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#5A697D">Pointer · no extra layer</text>
+  <line x1="146" y1="98" x2="170" y2="98" stroke="#8E3E3E" stroke-width="1.3" stroke-dasharray="3,2.5" />
+
+  <text x="34" y="232.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="15.5" font-weight="700" fill="#25324A">Layer 1 (L1)</text>
+  <text x="34" y="252.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="600" fill="#25324A">Sample &amp; Navigation</text>
+  <text x="34" y="272.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#5A697D"><tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">V</tspan><tspan dy="2" font-size="9">1</tspan><tspan dy="-2"> = </tspan><tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">S</tspan> · Raw L2</text>
+  <line x1="170" y1="246.0" x2="200.3" y2="246.0" stroke="#9AA6B4" stroke-width="1.2" />
+
+  <text x="34" y="472.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="15.5" font-weight="700" fill="#25324A">Layer 0 (L0)</text>
+  <text x="34" y="492.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="600" fill="#25324A">Base Data Graph</text>
+  <text x="34" y="512.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#5A697D"><tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">V</tspan><tspan dy="2" font-size="9">0</tspan><tspan dy="-2"> = </tspan><tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">D</tspan> (<tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">S</tspan> ⊆ <tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">D</tspan>)</text>
+  <line x1="170" y1="486.0" x2="200.3" y2="486.0" stroke="#9AA6B4" stroke-width="1.2" />
+
+  <!-- Right-Side Dual-Use Role Breakdown -->
+  <text x="816" y="124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#25324A">Dual-Use Layer Roles</text>
+
+  <line x1="816" y1="176" x2="816" y2="232" stroke="#A44F4F" stroke-width="3.2" stroke-linecap="round" />
+  <text x="830" y="196" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="600" fill="#8A3B3B">Build · Estimate Scale <tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">μ</tspan></text>
+  <text x="830" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#5A697D">Raw L2 · <tspan font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">lsg_top_k</tspan></text>
+
+  <line x1="816" y1="262" x2="816" y2="318" stroke="#8E3E3E" stroke-width="3.2" stroke-linecap="round" />
+  <text x="830" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#8E3E3E">Query · Coarse Routing</text>
+  <text x="830" y="306" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#5A697D">Greedy on L1 · beam width 1</text>
+
+  <line x1="816" y1="422" x2="816" y2="478" stroke="#A44F4F" stroke-width="3.2" stroke-linecap="round" />
+  <text x="830" y="442" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="600" fill="#8A3B3B">Build · Scaled Base Graph</text>
+  <text x="830" y="466" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#5A697D">LSG <tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">d</tspan><tspan dy="2" font-size="8.5">LS</tspan><tspan dy="-2"> · </tspan><tspan font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">ef_construction</tspan></text>
+
+  <line x1="816" y1="508" x2="816" y2="564" stroke="#526F88" stroke-width="3.2" stroke-linecap="round" />
+  <text x="830" y="528" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="600" fill="#365066">Query · Base Expansion</text>
+  <text x="830" y="552" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#5A697D">Raw L2 · <tspan font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">ef_search</tspan></text>
+
+  <!-- Bottom Single-Copy On-Disk Layout -->
+  <line x1="284.6" y1="470.3" x2="284.6" y2="626" stroke="#9AA6B4" stroke-width="1.35" stroke-dasharray="4,3" />
+  <circle cx="284.6" cy="626" r="3.5" fill="#A44F4F" />
+  <rect x="176" y="626" width="614" height="78" rx="7" fill="#FFFFFF" stroke="#526F88" stroke-width="1.4" />
+  <text x="192" y="648" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="600" fill="#25324A">Sample Node <tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">s</tspan><tspan dy="2" font-size="9">1</tspan><tspan dy="-2"> — Single-Copy On-Disk Tuple Layout (No External Duplicate)</tspan></text>
+
+  <rect x="192" y="659" width="144" height="34" rx="5" fill="#F2F6FA" stroke="#526F88" stroke-width="1.25" />
+  <text x="264" y="680" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="600" fill="#25324A">Vector <tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">v</tspan> (1 copy)</text>
+
+  <rect x="344" y="659" width="128" height="34" rx="5" fill="#FCF4F4" stroke="#A44F4F" stroke-width="1.25" />
+  <text x="408" y="680" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="600" fill="#8A3B3B">Scale <tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">μ</tspan> (8 B)</text>
+
+  <rect x="480" y="659" width="143" height="34" rx="5" fill="#F2F6FA" stroke="#526F88" stroke-width="1.25" />
+  <text x="551.5" y="680" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="600" fill="#25324A">L1 Neighbor List</text>
+
+  <rect x="631" y="659" width="143" height="34" rx="5" fill="#F2F6FA" stroke="#526F88" stroke-width="1.25" />
+  <text x="702.5" y="680" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="600" fill="#25324A">L0 Neighbor List</text>
+
+  <!-- Bottom-Right Query Legend -->
+  <line x1="816" y1="654" x2="852" y2="654" stroke="#8E3E3E" stroke-width="2.6" marker-end="url(#arr-path)" />
+  <text x="862" y="658" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="700" fill="#8E3E3E">Two-Layer Search</text>
+  <text x="816" y="682" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11" font-weight="500" fill="#5A697D">Entry <tspan font-family="'Times New Roman', 'DejaVu Serif', Georgia, serif" font-style="italic">e</tspan> → L1 Route → L0 Expand</text>
+</svg>

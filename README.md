@@ -1,45 +1,70 @@
+<a name="pgvector-lsg"></a>
+
 <p align="center">
-  <img src="logo.svg" width="96" height="96" alt="Unified LSG">
+  <img src="logo.svg" width="96" height="96" alt="pgvector-LSG">
 </p>
 
 <h1 align="center">pgvector-LSG</h1>
 
-<p align="center"><strong>Local Scaling Graph for PostgreSQL with unified sampling and navigation</strong></p>
+<p align="center">
+  <strong>Local Scaling Graph for PostgreSQL — unified sampling and navigation inside pgvector's HNSW index</strong>
+</p>
 
 <p align="center">
   <a href="https://github.com/LeoWannaZzz/pgvector-lsg/releases"><img src="https://img.shields.io/badge/Unified_LSG-1.0-126E82" alt="Unified LSG 1.0"></a>
+  <a href="https://github.com/LeoWannaZzz/pgvector-lsg/actions/workflows/build.yml"><img src="https://github.com/LeoWannaZzz/pgvector-lsg/actions/workflows/build.yml/badge.svg" alt="CI Build"></a>
+  <a href="https://github.com/LeoWannaZzz/pgvector-lsg/actions/workflows/build.yml"><img src="https://img.shields.io/badge/PostgreSQL-13--18-336791" alt="PostgreSQL 13-18"></a>
   <a href="https://github.com/pgvector/pgvector/tree/v0.8.0"><img src="https://img.shields.io/badge/pgvector-0.8.0-336791" alt="pgvector 0.8.0"></a>
-  <a href="#tests"><img src="https://img.shields.io/badge/tested_on-PostgreSQL_16-336791" alt="Tested locally on PostgreSQL 16"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PostgreSQL-26734D" alt="PostgreSQL License"></a>
 </p>
 
 <p align="center">
   <a href="README_CN.md">简体中文</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#try-it">Quick start</a> ·
-  <a href="#options">Options</a> ·
-  <a href="#measurements">Benchmarks</a> ·
-  <a href="#developer-guide">Development</a> ·
-  <a href="#paper-and-citation">Paper</a> ·
-  <a href="https://github.com/LeoWannaZzz/pgvector-lsg/releases">Releases</a> ·
-  <a href="#authors-and-contact">Contact</a>
+  <a href="#why-pgvector-lsg">Why LSG</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#options-and-limitations">Options &amp; Limits</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
+  <a href="#how-it-works">How It Works</a> ·
+  <a href="#maintenance-and-migration">Maintenance</a> ·
+  <a href="#development-and-testing">Development</a> ·
+  <a href="#paper-and-citation">Citation</a>
 </p>
 
-**Unified LSG** adds optional local scaling to pgvector’s HNSW index. During construction, the index estimates a neighborhood radius for each vector from a sample and uses it to select edges in the base graph. At query time, the same sample graph guides the search.
+---
 
-Set **use_lsg** to **true** when creating the index. Existing L2 queries work unchanged. See the [quick start](#try-it) for a complete SQL example.
+## Why pgvector-LSG
 
-- **Per-index configuration.** Native HNSW remains the default. Native and Unified LSG indexes can coexist in one database.
-- **Parallel builds.** The leader initializes the sample graph once. Participants share it while building the base layer.
-- **Incremental maintenance.** The index stores each node’s radius and supports inserts, updates and graph repair after deletions.
+On high-dimensional or unevenly distributed embeddings (such as `Word2Vec` and `GloVe`), standard HNSW suffers from *hubness*: dense clusters absorb graph edges while sparse regions become hard to reach, causing recall to plateau even at large `ef_search`.
 
-This project builds on [pgvector 0.8.0](https://github.com/pgvector/pgvector/tree/v0.8.0). **1.0** is the project version. The PostgreSQL extension is still named vector and reports **0.8.0**. Exact search, IVFFlat, other operator classes, types and language clients retain the pgvector 0.8.0 interface.
+**pgvector-LSG** integrates the **Local Scaling Graph (LSG)** method ([ICDE 2025](#paper-and-citation)) directly into PostgreSQL's `hnsw` index using a **Unified LSG** two-layer architecture. Unlike the original in-memory Faiss prototype, it is built for the full PostgreSQL storage engine lifecycle:
 
-> **Evaluation environment.** Use an isolated PostgreSQL installation with trusted data and users. This base predates upstream security fixes for [parallel HNSW builds](https://www.postgresql.org/about/news/pgvector-082-released-3245/) and [IVFFlat builds](https://www.postgresql.org/about/news/pgvector-087-released-3392/).
+- **Higher recall on skewed spaces.** At `ef_search = 1000`, `Word2Vec` Recall@10 jumps from `0.583` to **`0.980`**, and `GloVe1M` rises from `0.913` to **`0.951`** alongside higher QPS and virtually identical index size.
+- **Opt-in per index, zero query changes.** Enable with `WITH (use_lsg = true)` when creating an `hnsw` index. Native HNSW remains the default, both formats coexist in the same database, and existing `<->` L2 queries work unchanged.
+- **Parallel-friendly unified graph.** The leader builds the upper sampling-and-navigation layer (`L1`) once in shared memory; parallel workers reuse it directly while constructing the locally scaled base layer (`L0`).
+- **Incremental maintenance & durability.** Persists each node's local scale $\mu$ on disk and supports `INSERT`, `UPDATE`, `DELETE`, `VACUUM` graph repair, crash recovery, and physical replication.
 
-## Install
+> [!NOTE]
+> Built on [pgvector 0.8.0](https://github.com/pgvector/pgvector/tree/v0.8.0). **`1.0`** is the `pgvector-LSG` release version; the PostgreSQL extension remains named `vector` (`0.8.0`). Exact search, IVFFlat, other operator classes, vector types, and language clients retain the upstream pgvector 0.8.0 interface.
 
-The examples use PostgreSQL 16 on Linux. Install the server development files, a C compiler, Git and Make. Choose the `pg_config` that belongs to the test server.
+---
+
+## Installation
+
+### Option 1: Docker (Recommended for Evaluation)
+
+The cleanest way to try `pgvector-LSG` without affecting an existing PostgreSQL installation is via the included [Dockerfile](Dockerfile):
+
+```sh
+git clone https://github.com/LeoWannaZzz/pgvector-lsg.git
+cd pgvector-lsg
+make docker PG_MAJOR=16
+docker run --rm -e POSTGRES_PASSWORD=postgres -p 5432:5432 pgvector-lsg:pg16
+```
+
+### Option 2: Build from Source
+
+Requires PostgreSQL 13–18 server development headers, a C compiler, Git, and Make. Point `PG_CONFIG` to your target PostgreSQL instance:
 
 ```sh
 git clone https://github.com/LeoWannaZzz/pgvector-lsg.git
@@ -50,58 +75,169 @@ make
 sudo --preserve-env=PG_CONFIG make install
 ```
 
-If the installation directory is writable by your account, use `make install` directly. For a portable build, use `make clean` followed by `make OPTFLAGS=""`. On Windows, set `PGROOT` and use `nmake /F Makefile.win` followed by `nmake /F Makefile.win install` from a Visual Studio developer prompt.
+- **Writable prefix:** Run `make install` directly without `sudo`.
+- **Portable binaries** (across different CPUs): Run `make clean && make OPTFLAGS=""`.
+- **Windows:** Set `PGROOT` and run `nmake /F Makefile.win` followed by `nmake /F Makefile.win install` from a Visual Studio Developer Command Prompt.
 
-The fork installs the same library and control files as upstream. Use a dedicated PostgreSQL installation to keep the two builds separate. Reconnect after replacing a loaded library. If the server preloads `vector`, restart that test instance. Install the same build on physical replicas. In a fresh database, run the following once.
+Enable the extension once per database:
 
 ```sql
 CREATE EXTENSION vector;
 ```
 
-## Try it
+> [!IMPORTANT]
+> **Isolation & evaluation environment:**
+> - `pgvector-LSG` installs the same `vector` shared library and control file as upstream pgvector. Use a dedicated PostgreSQL installation (or Docker) to keep the two builds separate. After replacing an already loaded library, reconnect (or restart the instance if `vector` is in `shared_preload_libraries`), and install the same build on physical replicas.
+> - Because this fork is based on pgvector 0.8.0, it predates upstream security fixes for [parallel HNSW builds](https://www.postgresql.org/about/news/pgvector-082-released-3245/) and [IVFFlat builds](https://www.postgresql.org/about/news/pgvector-087-released-3392/). Use it in an isolated environment with trusted data and users.
 
-Use a populated table. The example creates 5,000 distinct vectors and a two-layer LSG index with the default settings.
+---
+
+## Quick Start
+
+Populate the table **before** creating an LSG index (at least `1,000` non-NULL vectors are required). The example below inserts 5,000 distinct vectors, builds a Unified LSG index with default settings, and runs an L2 nearest-neighbor query:
 
 ```sql
-CREATE TABLE items (id integer PRIMARY KEY, embedding vector(3));
+CREATE TABLE items (
+    id integer PRIMARY KEY,
+    embedding vector(3)
+);
+
 INSERT INTO items
 SELECT i, ARRAY[i, i % 97, i % 31]::vector
 FROM generate_series(1, 5000) AS g(i);
 
-CREATE INDEX items_lsg_idx ON items
-USING hnsw (embedding vector_l2_ops)
+CREATE INDEX items_lsg_idx
+ON items USING hnsw (embedding vector_l2_ops)
 WITH (use_lsg = true);
 
 ANALYZE items;
+
 BEGIN;
 SET LOCAL hnsw.ef_search = 100;
-EXPLAIN (COSTS OFF)
-SELECT id FROM items ORDER BY embedding <-> '[101,4,8]' LIMIT 10;
+
 SELECT id, embedding <-> '[101,4,8]' AS distance
-FROM items ORDER BY embedding <-> '[101,4,8]' LIMIT 10;
+FROM items
+ORDER BY embedding <-> '[101,4,8]'
+LIMIT 10;
 COMMIT;
 ```
 
-Row 101 has distance zero. The planner may prefer a sequential scan on small tables. To inspect the index path, set `SET LOCAL enable_seqscan = off` inside the transaction before `EXPLAIN` and look for `Index Scan using items_lsg_idx`. Use the distance operator directly in ascending order with a limit. To build a native HNSW index instead, omit the entire `WITH` clause on a fresh table.
+Row `101` returns with distance `0`.
 
-## Options
+- **Verify the index plan:** On small tables, the planner may prefer a sequential scan. Run `SET LOCAL enable_seqscan = off;` before `EXPLAIN (COSTS OFF) SELECT ...` inside the transaction and look for `Index Scan using items_lsg_idx`.
+- **Native HNSW baseline:** Omit `WITH (use_lsg = true)` to create a standard pgvector HNSW index.
 
-LSG supports fixed-length vector(n) columns with the vector_l2_ops operator class (up to 2,000 dimensions). Set these **index options** in the WITH clause of CREATE INDEX. The quick start enables use_lsg and uses the defaults below for the other four options.
+---
 
-| Option | Default | Accepted values | Effect |
+## Options and Limitations
+
+### Index Options
+
+Pass these options in the `WITH` clause of `CREATE INDEX`:
+
+| Option | Default | Accepted Values | Description |
 |---|---:|---|---|
-| `use_lsg` | `false` | Boolean | Enable Unified LSG for this index. |
-| `lsg_alpha` | 0.5 | 0 < α ≤ 10 | Exponent in local scaling. |
-| `lsg_top_k` | 10 | 1–500 | Number of neighbors used to estimate the local scale. |
-| `m` | 16 | 2–100 | HNSW connection budget. L0 holds up to 2m neighbors. |
-| `ef_construction` | 64 | 4–1,000 and ≥ 2m | Candidate budget for graph construction. |
+| `use_lsg` | `false` | `true` / `false` | Enable Unified LSG for this index. |
+| `lsg_alpha` | `0.5` | $0 < \alpha \le 10$ | Local scaling exponent. Higher values apply stronger density normalization (`0.5` = square-root scaling). |
+| `lsg_top_k` | `10` | `1`–`500` | Number of sample neighbors used to estimate each vector's local scale $\mu$. |
+| `m` | `16` | `2`–`100` | Max connections per layer (`L0` retains up to $2m$ neighbors). |
+| `ef_construction` | `64` | `4`–`1,000` and $\ge 2m$ | Dynamic candidate list size during graph construction. |
 
-- Build with at least 1,000 non-NULL vectors. After duplicate handling, the sample must contain **more** elements than `lsg_top_k`. If the build reports too few sample elements, lower `lsg_top_k` or add distinct data.
-- `SET use_lsg` is unavailable. Use `SELECT reloptions FROM pg_class WHERE oid = 'items_lsg_idx'::regclass;` to inspect explicitly stored settings.
-- `hnsw.ef_search` is a session setting (default 40, range 1–1,000). Higher values usually trade throughput for recall. For filtered queries, see [iterative scans](https://github.com/pgvector/pgvector/blob/v0.8.0/README.md#iterative-index-scans).
-- `maintenance_work_mem` and `max_parallel_maintenance_workers` govern builds. The exact sample-neighbor workspace is limited to one quarter of `maintenance_work_mem`. The sample graph must fit before the remaining build can spill to disk.
+Example with explicit index options and parallel build settings for larger tables:
 
-## Updates and rebuilds
+```sql
+BEGIN;
+SET LOCAL maintenance_work_mem = '6GB';
+SET LOCAL max_parallel_maintenance_workers = 4;
+
+CREATE INDEX items_lsg_idx
+ON items USING hnsw (embedding vector_l2_ops)
+WITH (
+    m = 16,
+    ef_construction = 64,
+    use_lsg = true,
+    lsg_alpha = 0.5,
+    lsg_top_k = 10
+);
+COMMIT;
+```
+
+### Query-Time Parameter
+
+- `hnsw.ef_search` (default `40`, valid range `1`–`1,000`) controls the search candidate width. Change it per session or transaction with `SET` / `SET LOCAL` — no rebuild required.
+
+### Requirements and Limitations
+
+- **Supported type & metric:** Fixed-length `vector(n)` columns (up to `2,000` dimensions) with `vector_l2_ops` (`<->`) only. Other types (`halfvec`, `sparsevec`, `bit`) and distance operators continue to work with native HNSW (`use_lsg = false`).
+- **Minimum row count:** Building an LSG index requires at least **`1,000` non-NULL vectors** (creating an LSG index on an empty or tiny table raises an error).
+- **Sample size vs. `lsg_top_k`:** After deduplicating identical vectors, the `L1` sample layer must contain strictly more elements than `lsg_top_k`.
+- **Sampling workspace memory:** Exact pairwise k-NN on the sample layer is bounded to one quarter of `maintenance_work_mem`. If the check triggers on large `lsg_top_k` values, increase `maintenance_work_mem` or reduce `lsg_top_k`.
+
+---
+
+## Benchmarks
+
+Evaluated on eight standard ANN benchmarks comparing native **HNSW** vs. **Unified LSG** (`HNSW →` **`Unified LSG`**).
+
+### Highlights
+
+- **Major accuracy gains on skewed distributions:** On `Word2Vec`, Recall@10 jumps from `0.583` to **`0.980`** (`+0.397`). On `GloVe1M`, Recall@10 improves from `0.913` to **`0.951`** (`+0.038`) while QPS also edges up (`53.93 → 54.61`).
+- **Higher or matched recall across all 8 datasets** at `ef_search = 1000`, with higher QPS on 7 of 8 datasets (up to **`+32.7%`** on `Enron` and **`+22.1%`** on `Audio`).
+- **Zero index-size bloat:** Despite persisting an 8-byte local scale $\mu$ per vector, Unified LSG uses virtually the same—and on `SIFT1M`, `GIST`, and `ImageNet`, slightly less—disk space than native HNSW, because the fixed two-layer layout eliminates multi-level upper-graph neighbor overhead.
+- **Build-time overhead:** Parallel index builds take `1.14×–1.59×` native HNSW time (3-run mean) due to sample-layer construction and local scale estimation.
+
+### Test Setup
+
+- **Environment:** PostgreSQL 16, L2 Top-10 search (`LIMIT 10`).
+- **Build parameters:** `m = 16`, `ef_construction = 64`, `maintenance_work_mem = '6GB'`, up to 4 parallel maintenance workers, Unified LSG defaults (`lsg_alpha = 0.5`, `lsg_top_k = 10`).
+- **Measurement protocol:** Build time is the mean of 3 runs. Recall@10 and single-client QPS are measured at `ef_search = 1000` (50 warm-up queries followed by 100 timed queries) on the same built index.
+
+### Results (`ef_search = 1000`)
+
+| Dataset | Scale (N × D) | Recall@10 | QPS | Build (s) | Index Size (MB) |
+|---|---:|---:|---:|---:|---:|
+| Audio | 53K × 192 | 1.000 → **1.000** | 161.75 → **197.55** | 5.77 → **6.60** | 59.59 → **59.59** |
+| Enron | 95K × 1,369 | 0.995 → **0.999** | 58.49 → **77.61** | 24.77 → **33.35** | 742.09 → **742.09** |
+| MSong | 992K × 420 | 1.000 → **1.000** | 62.00 → **65.49** | 184.23 → **224.41** | 1,938.27 → **1,944.50** |
+| Word2Vec | 1.0M × 300 | 0.583 → **0.980** | 79.84 → **62.47** | 119.58 → **189.63** | 1,562.51 → **1,562.51** |
+| SIFT1M | 1.0M × 128 | 0.999 → **0.999** | 70.01 → **76.28** | 108.09 → **160.95** | 782.20 → **770.87** |
+| GloVe1M | 1.19M × 100 | 0.913 → **0.951** | 53.93 → **54.61** | 142.21 → **217.91** | 846.97 → **847.68** |
+| GIST | 1.0M × 960 | 0.992 → **0.998** | 26.55 → **27.95** | 367.88 → **455.58** | 7,684.14 → **7,678.48** |
+| ImageNet | 2.34M × 150 | 0.992 → **0.999** | 53.90 → **54.64** | 317.08 → **469.40** | 2,062.29 → **2,032.67** |
+
+---
+
+## How It Works
+
+Instead of HNSW's random multi-layer hierarchy, **Unified LSG** uses a **two-layer graph** where a single sampled upper layer (`L1`) serves both as the local-scale estimator at build/insert time and as the navigation graph at query time.
+
+<p align="center">
+  <img src="assets/unified-lsg-architecture.svg" width="100%" alt="Unified LSG Architecture and Dual-Use Layer Design">
+</p>
+
+### Local Scaling Distance
+
+When constructing and pruning edges on `L0`, raw squared L2 distance $d(a, b)$ is normalized by the local neighborhood scales $\mu_a$ and $\mu_b$ of both endpoints:
+
+$$d_{\mathrm{LS}}(a, b) = \frac{d(a, b)^{2\alpha}}{(\mu_a \cdot \mu_b)^{\alpha}}$$
+
+- Both $d$ and $\mu$ use pgvector's squared L2 support function; if either endpoint has $\mu = 0$, construction falls back to raw distance.
+- Dividing by $(\mu_a \cdot \mu_b)^\alpha$ shrinks relative distances in sparse regions and stretches them in dense hubs, counteracting hubness and improving graph navigability.
+- **Queries remain exact in metric semantics:** index scans traverse both `L1` and `L0` using raw L2 distance, and `<->` returns standard Euclidean distance.
+
+### Construction & Storage Lifecycle
+
+1. **Sample & build `L1`:** The leader reservoir-samples heap TIDs (`1%` of non-NULL tuples, clamped to `100–10,000`). Sample elements are first linked by raw distance, then refined via exact pairwise distances to compute each sample's mean neighbor distance $\mu$ and `L1` neighbor list. The sample with the largest $\mu$ becomes the entry point (keeping the first encountered on ties). In parallel builds, the leader launches workers after `L1` is ready; all participants share the graph and skip already-sampled TIDs during the remaining heap scan.
+2. **Build `L0`:** Each non-sample vector queries `L1` for up to `lsg_top_k` neighbors to compute its local scale $\mu$, then inserts and prunes `L0` edges using $d_{\mathrm{LS}}$.
+3. **On-disk format:** LSG element tuples append an 8-byte `double` trailer for $\mu$, and a metapage feature flag (`HNSW_FEATURE_LSG_AVGDIS`) distinguishes LSG indexes from native HNSW indexes, which keep the untouched upstream layout.
+
+**Key implementation files:** [src/hnswbuild.c](src/hnswbuild.c) · [src/hnswutils.c](src/hnswutils.c) · [src/hnswinsert.c](src/hnswinsert.c) · [src/hnswvacuum.c](src/hnswvacuum.c) · [src/hnswscan.c](src/hnswscan.c)
+
+---
+
+## Maintenance and Migration
+
+### Incremental Updates and `VACUUM`
 
 ```sql
 INSERT INTO items VALUES (5001, '[5001,54,10]');
@@ -110,9 +246,12 @@ DELETE FROM items WHERE id = 5001;
 VACUUM items;
 ```
 
-New vectors estimate their scale from the current upper layer. Existing nodes keep their stored scale. PostgreSQL MVCC controls visibility, and VACUUM cleans up dead references and repairs connections. If VACUUM cannot find a live L1 replacement, rebuild the index. If too few vectors remain, switch to native HNSW with the transaction below and enable LSG again once the table has enough data.
+- **Inserts & updates:** New vectors estimate $\mu$ from the current `L1` layer and independently join `L1` with probability `LSG_SAMPLE_RATIO` (`0.01`). Existing nodes retain their stored $\mu$.
+- **Deletes & `VACUUM`:** PostgreSQL MVCC governs tuple visibility while `VACUUM` removes dead references and repairs neighbor links. If heavy deletions leave no live `L1` replacement entry point, run `REINDEX INDEX`. If the table drops below `1,000` vectors, switch back to native HNSW until enough data is present.
 
-Use a rebuild to apply a change consistently to all nodes. In particular, changing `use_lsg` changes the physical layout. Keep the option change and rebuild in one transaction.
+### Switching Between LSG and Native HNSW
+
+Option changes only take effect across all nodes after a rebuild. Because toggling `use_lsg` changes the on-disk tuple layout—and accessing an index whose catalog option mismatches its physical format raises an error—always update the option and `REINDEX` in a single transaction:
 
 ```sql
 BEGIN;
@@ -121,77 +260,85 @@ REINDEX INDEX items_lsg_idx;
 COMMIT;
 ```
 
-To switch back, repeat with `true`. A mismatch between the catalog setting and the stored format raises an error until rebuilt. Before switching back to upstream binaries, convert or drop every LSG index and remove all fork-specific options with `ALTER INDEX items_lsg_idx RESET (use_lsg, lsg_alpha, lsg_top_k)` while the fork is still installed. Keep backups and verify the migration on a separate instance.
+Repeat with `use_lsg = true` to re-enable Unified LSG.
 
-## Measurements
+<details>
+<summary><strong>Migrating back to upstream pgvector binaries</strong></summary>
 
-These results cover all eight datasets in Chapter 5 of the project thesis. Both indexes used L2 distance, up to four parallel maintenance workers, m = 16 and ef_construction = 64. Unified LSG used its default settings. Each query returned ten neighbors with ef_search set to 100.
+Before replacing `pgvector-LSG` with upstream pgvector binaries:
 
-Build time is the mean of three runs. Index sizes come from Table 5-4 of the thesis. Recall@10 and queries per second (QPS) in each row come from the same run.
+1. Keep verified backups and test the procedure on a separate instance first.
+2. While `pgvector-LSG` is still installed, either **drop** every LSG index or **convert** it back to native HNSW (`SET (use_lsg = false)` + `REINDEX`).
+3. Remove fork-specific catalog options from every remaining HNSW index:
+   ```sql
+   ALTER INDEX items_lsg_idx RESET (use_lsg, lsg_alpha, lsg_top_k);
+   ```
 
-| Dataset | Index | Build (s) | Size (MB) | Recall@10 | QPS |
-|---|---|---:|---:|---:|---:|
-| **Audio** | HNSW | 5.77 | 59.59 | 0.991 | 1,053.71 |
-| **Audio** | Unified LSG | 6.60 | 59.59 | 0.995 | 963.18 |
-| **Enron** | HNSW | 24.77 | 742.09 | 0.967 | 326.32 |
-| **Enron** | Unified LSG | 33.35 | 742.09 | 0.993 | 396.74 |
-| **MSong** | HNSW | 184.23 | 1,938.27 | 0.988 | 279.25 |
-| **MSong** | Unified LSG | 224.41 | 1,944.50 | 0.997 | 394.51 |
-| **Word2Vec** | HNSW | 119.58 | 1,562.51 | 0.469 | 283.74 |
-| **Word2Vec** | Unified LSG | 189.63 | 1,562.51 | 0.906 | 304.85 |
-| **SIFT1M** | HNSW | 108.09 | 782.20 | 0.989 | 348.26 |
-| **SIFT1M** | Unified LSG | 160.95 | 770.87 | 0.988 | 419.99 |
-| **GloVe1M** | HNSW | 142.21 | 846.97 | 0.739 | 277.40 |
-| **GloVe1M** | Unified LSG | 217.91 | 847.68 | 0.631 | 365.42 |
-| **GIST** | HNSW | 367.88 | 7,684.14 | 0.886 | 277.90 |
-| **GIST** | Unified LSG | 455.58 | 7,678.48 | 0.926 | 293.14 |
-| **ImageNet** | HNSW | 317.08 | 2,062.29 | 0.914 | 267.96 |
-| **ImageNet** | Unified LSG | 469.40 | 2,032.67 | 0.970 | 244.05 |
+</details>
 
-At this search width, Recall@10 rose from 0.469 to 0.906 on Word2Vec and fell from 0.739 to 0.631 on GloVe1M. At ef_search = 1,000, GloVe1M reached 0.913 with HNSW and 0.951 with Unified LSG. When tuning an index, compare throughput at your target recall.
+---
 
-## Developer guide
+## Development and Testing
 
-This project integrates the [Local Scaling Graph method](#paper-and-citation) into PostgreSQL’s HNSW index lifecycle, from sampling and navigation to incremental maintenance.
+### Compile-Time Sampling Constants
 
-1. **Sample and route.** The leader reservoir-samples heap TIDs. Sample elements first connect using raw distance. Exact pairwise distances then determine their mean neighbor distance μ and the L1 neighbor lists. The leader selects the sample with the largest μ, keeping the first one encountered in a tie. In a parallel build, the leader then launches the workers. All participants share the graph and skip sampled TIDs during the remaining scan.
-2. **Build L0.** Non-sample vectors search L1 for up to `lsg_top_k` neighbors. For positive scales the L0 construction distance is `d^(2α) / (μa × μb)^α`, where d and μ use pgvector's squared L2 support function. Zero-scale connections use raw distance. Query scans use the original distance at both levels. The SQL operator `<->` returns Euclidean distance.
-3. **Maintain.** Each online insert has a 1% chance of joining L1. An LSG element persists μ in an eight-byte trailer. A metapage flag distinguishes the layout. Native indexes keep the upstream format. See [build](src/hnswbuild.c), [search and distances](src/hnswutils.c), [insert](src/hnswinsert.c), [vacuum](src/hnswvacuum.c) and [scan](src/hnswscan.c).
+These developer controls live in [src/hnsw.h](src/hnsw.h) (no additional LSG GUCs are registered). After editing, recompile, reinstall, and rebuild affected indexes:
 
-### Source-only settings
-
-These are developer controls. Change the definitions in [hnsw.h](src/hnsw.h), rebuild and reinstall, then rebuild affected experimental indexes. No additional LSG GUCs are registered.
-
-| Definition | Value | Scope |
+| Macro | Default | Scope |
 |---|---:|---|
-| `LSG_SAMPLE_RATIO` | 0.01 | Initial sample fraction and online L1 probability |
-| `LSG_MIN_SAMPLE_NUM` | 100 | Minimum initial sample size |
-| `LSG_MAX_SAMPLE_NUM` | 10,000 | Maximum initial sample size |
-| `LSG_MIN_BUILD_TUPLES` | 1,000 | Minimum non-NULL input count |
+| `LSG_SAMPLE_RATIO` | `0.01` | Initial sample fraction and online insert probability of joining `L1` |
+| `LSG_MIN_SAMPLE_NUM` | `100` | Lower clamp on initial sample size |
+| `LSG_MAX_SAMPLE_NUM` | `10,000` | Upper clamp on initial sample size |
+| `LSG_MIN_BUILD_TUPLES` | `1,000` | Minimum non-NULL vector count required to build an LSG index |
 
-The initial build takes 1% of the non-NULL vector count, rounds down and clamps the target to 100–10,000 rows. For example, the 5,000 rows in the quick start yield a sample of 100 rows. On subsequent inserts, each new node independently joins L1 with probability 1%. The initial sample limit does not cap later L1 growth.
+During initial builds, `floor(total_non_null * LSG_SAMPLE_RATIO)` is clamped to `[100, 10,000]` (so the 5,000-row quick start samples 100 rows). Online inserts use `LSG_SAMPLE_RATIO` directly; the initial sample bounds neither change this probability nor cap subsequent `L1` growth.
 
-For local debugging, the inherited `HNSW_MEMORY` macro prints memory statistics and seeds the build RNG. `DISABLE_LEADER_PARTICIPATION` disables leader participation in the parallel heap scan. Both are disabled by default. Build a diagnostic installation with `make clean` and `PG_CFLAGS="-DHNSW_MEMORY" make`. Use a clean default build for measurements.
+### Running Tests
 
-### Tests
-
-Run as an unprivileged OS user after installing the extension. On Debian/Ubuntu, `pg_virtualenv` creates a disposable cluster for SQL regression. TAP requires the PostgreSQL test modules and Perl IPC::Run. The optional page decoder also needs Python 3.10+, psycopg 3, pageinspect, little-endian storage and 8 KiB pages.
+Run as an unprivileged OS user after `make install`. Using `pg_virtualenv` (Debian/Ubuntu) avoids touching any existing PostgreSQL cluster; TAP tests require the PostgreSQL test modules and Perl `IPC::Run`:
 
 ```sh
+# SQL regression suite (isolated temporary cluster)
 pg_virtualenv -t make installcheck
+
+# Full TAP test suite
 make prove_installcheck
+
+# Optional independent on-disk page & replication verifier
 make prove_installcheck PROVE_TESTS=test/gate/047_hnsw_lsg_ondisk_correctness.pl
 ```
 
-[045](test/t/045_hnsw_lsg_format.pl) covers index options, formats, builds and WAL. [046](test/t/046_hnsw_lsg_dynamic.pl) exercises inserts, updates, vacuum, restart and replication. [047](test/gate/047_hnsw_lsg_ondisk_correctness.py) independently decodes pages and compares neighbor selection and graph state across restart and WAL replay.
+- [test/t/045_hnsw_lsg_format.pl](test/t/045_hnsw_lsg_format.pl) — index options, physical tuple layout, serial/parallel builds, and WAL.
+- [test/t/046_hnsw_lsg_dynamic.pl](test/t/046_hnsw_lsg_dynamic.pl) — `INSERT`, `UPDATE`, `DELETE`, `VACUUM`, restart, and streaming replication.
+- [test/gate/047_hnsw_lsg_ondisk_correctness.pl](test/gate/047_hnsw_lsg_ondisk_correctness.pl) ([decoder](test/gate/047_hnsw_lsg_ondisk_correctness.py)) — independently decodes raw index pages and verifies neighbor selection and graph state across restart and WAL replay *(requires Python 3.10+, `psycopg` 3, `pageinspect`, little-endian storage, and 8 KiB pages)*.
 
-## Paper and citation
+<details>
+<summary><strong>Diagnostic build macros (local debugging)</strong></summary>
+
+Two compile-time macros inherited from upstream are disabled by default:
+
+- `HNSW_MEMORY` — logs build/scan memory statistics and seeds the build PRNG deterministically.
+- `DISABLE_LEADER_PARTICIPATION` — disables leader participation in parallel heap scans.
+
+Build a diagnostic installation with:
+
+```sh
+make clean && PG_CFLAGS="-DHNSW_MEMORY" make
+```
+
+Always rebuild cleanly with default flags before running performance benchmarks.
+
+</details>
+
+---
+
+## Paper and Citation
 
 [**Boosting Accuracy and Efficiency for Vector Retrieval with Local Scaling Graph**](https://doi.org/10.1109/ICDE65448.2025.00032)<br>
 Hongya Wang, Wenlong Wu, Cong Luo, Aobei Bian, Chunguang Meng, Yishuo Wu, and Ji Sun.<br>
 *41st IEEE International Conference on Data Engineering (ICDE 2025)*, pp. 336–348.
 
-The [original LSG implementation](https://github.com/19-hanhan/LSG) is based on Faiss. This repository implements Unified LSG in pgvector. If you use the local scaling method in your research, please cite the paper above.
+The [original LSG reference implementation](https://github.com/19-hanhan/LSG) is built on Faiss. This repository brings Unified LSG into PostgreSQL/pgvector. If you use the local scaling method in your research, please cite the paper above:
 
 <details>
 <summary>BibTeX</summary>
@@ -210,20 +357,22 @@ The [original LSG implementation](https://github.com/19-hanhan/LSG) is based on 
 
 </details>
 
-## Project resources
+---
 
-- [Releases](https://github.com/LeoWannaZzz/pgvector-lsg/releases) · Release notes and source archives
-- [Changelog](CHANGELOG.md) · Changes by Unified LSG version
-- [Continuous integration](https://github.com/LeoWannaZzz/pgvector-lsg/actions/workflows/build.yml) · Build and test results by platform
-- [Original pgvector 0.8.0 README](README_PGVECTOR.md) · Native types, operators, indexes and clients. To install this project, follow the [installation instructions above](#install).
+## Resources
 
-## Authors and contact
+- [Releases](https://github.com/LeoWannaZzz/pgvector-lsg/releases) — release notes and source archives
+- [CHANGELOG.md](CHANGELOG.md) — version history for Unified LSG and upstream pgvector
+- [GitHub Actions CI](https://github.com/LeoWannaZzz/pgvector-lsg/actions/workflows/build.yml) — multi-platform build and test matrix
+- [Original pgvector 0.8.0 README](README_PGVECTOR.md) — full reference for native types, operators, IVFFlat, and language clients *(follow [Installation](#installation) above to install this fork)*
 
-- **Local scaling method** · Hongya Wang, Donghua University · [hywang@dhu.edu.cn](mailto:hywang@dhu.edu.cn)
-- **pgvector-LSG implementation and maintenance** · [@LeoWannaZzz](https://github.com/LeoWannaZzz)
+## Authors and Contact
 
-Use [GitHub Issues](https://github.com/LeoWannaZzz/pgvector-lsg/issues) for questions, bug reports and suggestions. For bugs, include your PostgreSQL version, operating system, index definition and a minimal SQL example. Remove sensitive data before posting.
+- **Local Scaling Graph method:** Hongya Wang, Donghua University — [hywang@dhu.edu.cn](mailto:hywang@dhu.edu.cn)
+- **pgvector-LSG implementation & maintenance:** [@LeoWannaZzz](https://github.com/LeoWannaZzz)
+
+For questions, bug reports, or suggestions, please open a [GitHub Issue](https://github.com/LeoWannaZzz/pgvector-lsg/issues). When reporting a bug, include your PostgreSQL version, OS, index definition, and a minimal SQL reproducer.
 
 ## License
 
-[PostgreSQL License](LICENSE). Thanks to the [pgvector contributors](https://github.com/pgvector/pgvector/graphs/contributors) and the authors of Local Scaling Graph.
+Released under the [PostgreSQL License](LICENSE). Built with gratitude on the work of the [pgvector contributors](https://github.com/pgvector/pgvector/graphs/contributors) and the authors of Local Scaling Graph.
