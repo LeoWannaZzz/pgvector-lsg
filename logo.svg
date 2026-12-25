@@ -1,0 +1,12 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-labelledby="lsg-title">
+  <title id="lsg-title">pgvector-LSG · Two neighborhood radii</title>
+  <g transform="rotate(-15 64 64)">
+    <circle cx="85" cy="65" r="36" fill="#40D5BB" fill-opacity=".12"/>
+    <circle cx="28" cy="65" r="21" fill="#53A3FB" fill-opacity=".14"/>
+    <path d="M44 51a21 21 0 1 0 0 28" stroke="#579FFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M55 45a36 36 0 1 1 0 40" stroke="#25BBA4" stroke-width="6" stroke-linecap="round"/>
+    <path d="M27 65h60" stroke="#428CDD" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="28" cy="65" r="8" fill="#448FEA"/>
+    <circle cx="85" cy="65" r="11" fill="#20B8A1"/>
+  </g>
+</svg>

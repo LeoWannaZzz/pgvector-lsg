@@ -1,0 +1,48 @@
+{
+	"name": "vector",
+	"abstract": "Unified LSG for pgvector HNSW",
+	"description": "pgvector 0.8.0 with optional Unified LSG construction for vector L2 indexes",
+	"version": "0.8.0",
+	"maintainer": [
+		"LeoWannaZzz"
+	],
+	"license": {
+		"PostgreSQL": "https://www.postgresql.org/about/licence/"
+	},
+	"prereqs": {
+		"runtime": {
+			"requires": {
+				"PostgreSQL": "13.0.0"
+			}
+		}
+	},
+	"provides": {
+		"vector": {
+			"file": "sql/vector.sql",
+			"docfile": "README.md",
+			"version": "0.8.0",
+			"abstract": "Unified LSG for pgvector HNSW"
+		}
+	},
+	"resources": {
+		"homepage": "https://github.com/LeoWannaZzz/pgvector-lsg",
+		"bugtracker": {
+			"web": "https://github.com/LeoWannaZzz/pgvector-lsg/issues"
+		},
+		"repository": {
+			"url":  "https://github.com/LeoWannaZzz/pgvector-lsg.git",
+			"web":  "https://github.com/LeoWannaZzz/pgvector-lsg",
+			"type": "git"
+		}
+	},
+	"meta-spec": {
+		"version": "1.0.0",
+		"url": "http://pgxn.org/meta/spec.txt"
+	},
+	"tags": [
+		"vectors",
+		"datatype",
+		"nearest neighbor search",
+		"approximate nearest neighbors"
+	]
+}

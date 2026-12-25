@@ -1,0 +1,304 @@
+SET enable_seqscan = off;
+-- L2
+CREATE TABLE t (val vector(3));
+INSERT INTO t (val) VALUES ('[0,0,0]'), ('[1,2,3]'), ('[1,1,1]'), (NULL);
+CREATE INDEX ON t USING hnsw (val vector_l2_ops);
+INSERT INTO t (val) VALUES ('[1,2,4]');
+SELECT * FROM t ORDER BY val <-> '[3,3,3]';
+   val   
+---------
+ [1,2,3]
+ [1,2,4]
+ [1,1,1]
+ [0,0,0]
+(4 rows)
+
+SELECT COUNT(*) FROM (SELECT * FROM t ORDER BY val <-> (SELECT NULL::vector)) t2;
+ count 
+-------
+     4
+(1 row)
+
+SELECT COUNT(*) FROM t;
+ count 
+-------
+     5
+(1 row)
+
+TRUNCATE t;
+SELECT * FROM t ORDER BY val <-> '[3,3,3]';
+ val 
+-----
+(0 rows)
+
+DROP TABLE t;
+-- inner product
+CREATE TABLE t (val vector(3));
+INSERT INTO t (val) VALUES ('[0,0,0]'), ('[1,2,3]'), ('[1,1,1]'), (NULL);
+CREATE INDEX ON t USING hnsw (val vector_ip_ops);
+INSERT INTO t (val) VALUES ('[1,2,4]');
+SELECT * FROM t ORDER BY val <#> '[3,3,3]';
+   val   
+---------
+ [1,2,4]
+ [1,2,3]
+ [1,1,1]
+ [0,0,0]
+(4 rows)
+
+SELECT COUNT(*) FROM (SELECT * FROM t ORDER BY val <#> (SELECT NULL::vector)) t2;
+ count 
+-------
+     4
+(1 row)
+
+DROP TABLE t;
+-- cosine
+CREATE TABLE t (val vector(3));
+INSERT INTO t (val) VALUES ('[0,0,0]'), ('[1,2,3]'), ('[1,1,1]'), (NULL);
+CREATE INDEX ON t USING hnsw (val vector_cosine_ops);
+INSERT INTO t (val) VALUES ('[1,2,4]');
+SELECT * FROM t ORDER BY val <=> '[3,3,3]';
+   val   
+---------
+ [1,1,1]
+ [1,2,3]
+ [1,2,4]
+(3 rows)
+
+SELECT COUNT(*) FROM (SELECT * FROM t ORDER BY val <=> '[0,0,0]') t2;
+ count 
+-------
+     3
+(1 row)
+
+SELECT COUNT(*) FROM (SELECT * FROM t ORDER BY val <=> (SELECT NULL::vector)) t2;
+ count 
+-------
+     3
+(1 row)
+
+DROP TABLE t;
+-- L1
+CREATE TABLE t (val vector(3));
+INSERT INTO t (val) VALUES ('[0,0,0]'), ('[1,2,3]'), ('[1,1,1]'), (NULL);
+CREATE INDEX ON t USING hnsw (val vector_l1_ops);
+INSERT INTO t (val) VALUES ('[1,2,4]');
+SELECT * FROM t ORDER BY val <+> '[3,3,3]';
+   val   
+---------
+ [1,2,3]
+ [1,2,4]
+ [1,1,1]
+ [0,0,0]
+(4 rows)
+
+SELECT COUNT(*) FROM (SELECT * FROM t ORDER BY val <+> (SELECT NULL::vector)) t2;
+ count 
+-------
+     4
+(1 row)
+
+DROP TABLE t;
+-- iterative
+CREATE TABLE t (val vector(3));
+INSERT INTO t (val) VALUES ('[0,0,0]'), ('[1,2,3]'), ('[1,1,1]'), (NULL);
+CREATE INDEX ON t USING hnsw (val vector_l2_ops);
+SET hnsw.iterative_scan = strict_order;
+SET hnsw.ef_search = 1;
+SELECT * FROM t ORDER BY val <-> '[3,3,3]';
+   val   
+---------
+ [1,2,3]
+ [1,1,1]
+ [0,0,0]
+(3 rows)
+
+SET hnsw.iterative_scan = relaxed_order;
+SELECT * FROM t ORDER BY val <-> '[3,3,3]';
+   val   
+---------
+ [1,2,3]
+ [1,1,1]
+ [0,0,0]
+(3 rows)
+
+RESET hnsw.iterative_scan;
+RESET hnsw.ef_search;
+DROP TABLE t;
+-- unlogged
+CREATE UNLOGGED TABLE t (val vector(3));
+INSERT INTO t (val) VALUES ('[0,0,0]'), ('[1,2,3]'), ('[1,1,1]'), (NULL);
+CREATE INDEX ON t USING hnsw (val vector_l2_ops);
+SELECT * FROM t ORDER BY val <-> '[3,3,3]';
+   val   
+---------
+ [1,2,3]
+ [1,1,1]
+ [0,0,0]
+(3 rows)
+
+DROP TABLE t;
+-- unlogged LSG init fork
+CREATE UNLOGGED TABLE t (val vector(3));
+INSERT INTO t
+	SELECT ARRAY[i, i * 2, i * 3] FROM generate_series(1, 1000) i;
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = true);
+COPY (SELECT count(*) FROM (SELECT val FROM t ORDER BY val <-> '[3,3,3]' LIMIT 10) s) TO STDOUT;
+10
+DROP TABLE t;
+-- options
+CREATE TABLE t (val vector(3));
+CREATE INDEX ON t USING hnsw (val vector_ip_ops) WITH (use_lsg = true);
+ERROR:  LSG is only supported for vector_l2_ops indexes
+CREATE INDEX ON t USING hnsw (val vector_cosine_ops) WITH (use_lsg = true);
+ERROR:  LSG is only supported for vector_l2_ops indexes
+CREATE INDEX ON t USING hnsw (val vector_l1_ops) WITH (use_lsg = true);
+ERROR:  LSG is only supported for vector_l2_ops indexes
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (m = 1);
+ERROR:  value 1 out of bounds for option "m"
+DETAIL:  Valid values are between "2" and "100".
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (m = 101);
+ERROR:  value 101 out of bounds for option "m"
+DETAIL:  Valid values are between "2" and "100".
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (ef_construction = 3);
+ERROR:  value 3 out of bounds for option "ef_construction"
+DETAIL:  Valid values are between "4" and "1000".
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (ef_construction = 1001);
+ERROR:  value 1001 out of bounds for option "ef_construction"
+DETAIL:  Valid values are between "4" and "1000".
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (m = 16, ef_construction = 31);
+ERROR:  ef_construction must be greater than or equal to 2 * m
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (lsg_alpha = 0);
+ERROR:  lsg_alpha must be greater than zero
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (lsg_alpha = 'NaN');
+ERROR:  invalid value for floating point option "lsg_alpha": NaN
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (lsg_alpha = -0.1);
+ERROR:  value -0.1 out of bounds for option "lsg_alpha"
+DETAIL:  Valid values are between "0.000000" and "10.000000".
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (lsg_alpha = 10.1);
+ERROR:  value 10.1 out of bounds for option "lsg_alpha"
+DETAIL:  Valid values are between "0.000000" and "10.000000".
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (lsg_top_k = 0);
+ERROR:  value 0 out of bounds for option "lsg_top_k"
+DETAIL:  Valid values are between "1" and "500".
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (lsg_top_k = 501);
+ERROR:  value 501 out of bounds for option "lsg_top_k"
+DETAIL:  Valid values are between "1" and "500".
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = invalid);
+ERROR:  invalid value for boolean option "use_lsg": invalid
+-- LSG minimum build size and distinct sampling elements
+CREATE INDEX hnsw_lsg_empty_idx ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = true);
+ERROR:  LSG index requires at least 1000 non-NULL vectors
+DETAIL:  The table contains 0 non-NULL vectors.
+COPY (SELECT to_regclass('hnsw_lsg_empty_idx') IS NULL) TO STDOUT;
+t
+INSERT INTO t SELECT ARRAY[i, i * 2, i * 3] FROM generate_series(1, 999) i;
+CREATE INDEX hnsw_lsg_small_idx ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = true);
+ERROR:  LSG index requires at least 1000 non-NULL vectors
+DETAIL:  The table contains 999 non-NULL vectors.
+COPY (SELECT to_regclass('hnsw_lsg_small_idx') IS NULL) TO STDOUT;
+t
+INSERT INTO t VALUES ('[1000,2000,3000]');
+CREATE INDEX hnsw_lsg_valid_idx ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = true);
+DROP INDEX hnsw_lsg_valid_idx;
+CREATE INDEX ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = true, lsg_top_k = 100);
+ERROR:  LSG sampling layer has too few distinct elements
+DETAIL:  The sampling layer contains 100 elements, but lsg_top_k is 100.
+HINT:  Add more distinct non-NULL vectors or reduce lsg_top_k.
+CREATE TABLE t_repeated (val vector(3));
+INSERT INTO t_repeated SELECT '[1,2,3]' FROM generate_series(1, 1000);
+CREATE INDEX hnsw_lsg_repeated_idx ON t_repeated USING hnsw (val vector_l2_ops) WITH (use_lsg = true);
+ERROR:  LSG sampling layer has too few distinct elements
+DETAIL:  The sampling layer contains 10 elements, but lsg_top_k is 10.
+HINT:  Add more distinct non-NULL vectors or reduce lsg_top_k.
+COPY (SELECT to_regclass('hnsw_lsg_repeated_idx') IS NULL) TO STDOUT;
+t
+DROP TABLE t_repeated;
+CREATE TABLE t_lsg_scale (val vector(1));
+INSERT INTO t_lsg_scale SELECT ARRAY[i * 1e20] FROM generate_series(1, 1000) i;
+CREATE INDEX ON t_lsg_scale USING hnsw (val vector_l2_ops) WITH (use_lsg = true);
+ERROR:  LSG distance exceeds the finite candidate range
+DROP TABLE t_lsg_scale;
+CREATE INDEX hnsw_lsg_min_idx ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = true, lsg_alpha = 0.000001, lsg_top_k = 1);
+CREATE INDEX hnsw_lsg_max_idx ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = false, lsg_alpha = 10, lsg_top_k = 500);
+COPY (SELECT reloptions = ARRAY['use_lsg=true', 'lsg_alpha=0.000001', 'lsg_top_k=1'] AS ok FROM pg_class WHERE relname = 'hnsw_lsg_min_idx') TO STDOUT;
+t
+COPY (SELECT reloptions = ARRAY['use_lsg=false', 'lsg_alpha=10', 'lsg_top_k=500'] AS ok FROM pg_class WHERE relname = 'hnsw_lsg_max_idx') TO STDOUT;
+t
+DROP INDEX hnsw_lsg_min_idx;
+DROP INDEX hnsw_lsg_max_idx;
+CREATE INDEX hnsw_native_options_idx ON t USING hnsw (val vector_l2_ops);
+CREATE INDEX hnsw_lsg_options_idx ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = true, lsg_alpha = 0.5, lsg_top_k = 10);
+CREATE INDEX hnsw_lsg_defaults_idx ON t USING hnsw (val vector_l2_ops) WITH (use_lsg = true);
+COPY (SELECT reloptions IS NULL AS ok FROM pg_class WHERE relname = 'hnsw_native_options_idx') TO STDOUT;
+t
+COPY (SELECT reloptions = ARRAY['use_lsg=true', 'lsg_alpha=0.5', 'lsg_top_k=10'] AS ok FROM pg_class WHERE relname = 'hnsw_lsg_options_idx') TO STDOUT;
+t
+COPY (SELECT reloptions = ARRAY['use_lsg=true'] AS ok FROM pg_class WHERE relname = 'hnsw_lsg_defaults_idx') TO STDOUT;
+t
+DROP INDEX hnsw_lsg_defaults_idx;
+INSERT INTO t VALUES ('[1001,2002,3003]');
+UPDATE t SET val = '[1002,2004,3006]' WHERE val = '[1001,2002,3003]';
+DELETE FROM t WHERE val = '[500,1000,1500]';
+VACUUM t;
+REINDEX INDEX hnsw_lsg_options_idx;
+COPY (SELECT count(*) FROM t) TO STDOUT;
+1000
+DROP INDEX hnsw_lsg_options_idx;
+ALTER INDEX hnsw_native_options_idx SET (use_lsg = true);
+COPY (SELECT val FROM t ORDER BY val <-> '[1,1,1]' LIMIT 1) TO STDOUT;
+ERROR:  hnsw index physical format does not match the use_lsg reloption
+DETAIL:  The catalog option describes the next build, while the metapage describes the current index format.
+HINT:  REINDEX the index to apply the new use_lsg setting.
+REINDEX INDEX hnsw_native_options_idx;
+COPY (SELECT val FROM t ORDER BY val <-> '[1,1,1]' LIMIT 1) TO STDOUT;
+[1,2,3]
+ALTER INDEX hnsw_native_options_idx SET (use_lsg = false);
+COPY (SELECT val FROM t ORDER BY val <-> '[1,1,1]' LIMIT 1) TO STDOUT;
+ERROR:  hnsw index physical format does not match the use_lsg reloption
+DETAIL:  The catalog option describes the next build, while the metapage describes the current index format.
+HINT:  REINDEX the index to apply the new use_lsg setting.
+REINDEX INDEX hnsw_native_options_idx;
+COPY (SELECT val FROM t ORDER BY val <-> '[1,1,1]' LIMIT 1) TO STDOUT;
+[1,2,3]
+SET use_lsg = true;
+ERROR:  unrecognized configuration parameter "use_lsg"
+SHOW hnsw.ef_search;
+ hnsw.ef_search 
+----------------
+ 40
+(1 row)
+
+SET hnsw.ef_search = 0;
+ERROR:  0 is outside the valid range for parameter "hnsw.ef_search" (1 .. 1000)
+SET hnsw.ef_search = 1001;
+ERROR:  1001 is outside the valid range for parameter "hnsw.ef_search" (1 .. 1000)
+SHOW hnsw.iterative_scan;
+ hnsw.iterative_scan 
+---------------------
+ off
+(1 row)
+
+SET hnsw.iterative_scan = on;
+ERROR:  invalid value for parameter "hnsw.iterative_scan": "on"
+HINT:  Available values: off, relaxed_order, strict_order.
+SHOW hnsw.max_scan_tuples;
+ hnsw.max_scan_tuples 
+----------------------
+ 20000
+(1 row)
+
+SET hnsw.max_scan_tuples = 0;
+ERROR:  0 is outside the valid range for parameter "hnsw.max_scan_tuples" (1 .. 2147483647)
+SHOW hnsw.scan_mem_multiplier;
+ hnsw.scan_mem_multiplier 
+--------------------------
+ 1
+(1 row)
+
+SET hnsw.scan_mem_multiplier = 0;
+ERROR:  0 is outside the valid range for parameter "hnsw.scan_mem_multiplier" (1 .. 1000)
+SET hnsw.scan_mem_multiplier = 1001;
+ERROR:  1001 is outside the valid range for parameter "hnsw.scan_mem_multiplier" (1 .. 1000)
+DROP TABLE t;

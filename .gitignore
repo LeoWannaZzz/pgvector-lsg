@@ -1,0 +1,33 @@
+/dist/
+/log/
+/results/
+/tmp_check/
+/sql/vector--?.?.?.sql
+regression.*
+*.o
+*.so
+*.bc
+*.dll
+*.dylib
+*.obj
+*.lib
+*.exp
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Language servers and caches
+.clangd/
+.clang-format
+.clang-tidy
+.cache/
+__pycache__/
+compile_commands.json
+
+# Operating systems
+.DS_Store
+Thumbs.db

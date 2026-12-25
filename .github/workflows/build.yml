@@ -1,0 +1,163 @@
+name: build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**/*.c'
+      - 'src/**/*.h'
+  pull_request:
+    paths:
+      - 'src/**/*.c'
+      - 'src/**/*.h'
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ${{ matrix.os }}
+    if: ${{ !startsWith(github.ref_name, 'mac') && !startsWith(github.ref_name, 'windows') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - postgres: 18
+            os: ubuntu-24.04
+          - postgres: 17
+            os: ubuntu-24.04
+          - postgres: 16
+            os: ubuntu-22.04
+          - postgres: 15
+            os: ubuntu-22.04
+          - postgres: 14
+            os: ubuntu-22.04
+          - postgres: 13
+            os: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ankane/setup-postgres@v1
+        with:
+          postgres-version: ${{ matrix.postgres }}
+          dev-files: true
+      - run: make
+        env:
+          PG_CFLAGS: -DUSE_ASSERT_CHECKING -Wall -Wextra -Werror -Wno-unused-parameter -Wno-sign-compare
+      - run: |
+          export PG_CONFIG=`which pg_config`
+          sudo --preserve-env=PG_CONFIG make install
+      - run: make installcheck
+      - if: failure() && hashFiles('regression.diffs') != ''
+        run: cat regression.diffs
+      - run: |
+          sudo apt-get update
+          sudo apt-get install libipc-run-perl
+      - run: make prove_installcheck
+  mac:
+    runs-on: macos-15
+    if: ${{ !startsWith(github.ref_name, 'windows') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['16.16', '14.25']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Homebrew no longer provides PostgreSQL 14. Use matching TAP modules
+      # and server binaries from the same PostgreSQL distribution.
+      - name: Build PostgreSQL with TAP support
+        env:
+          VERSION: ${{ matrix.postgres }}
+        run: |
+          brew install cpanminus
+          cpanm --notest --local-lib-contained "$HOME/perl5" IPC::Run
+          export PERL5LIB="$HOME/perl5/lib/perl5"
+          echo "PERL5LIB=$PERL5LIB" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://ftp.postgresql.org/pub/source/v$VERSION/postgresql-$VERSION.tar.bz2"
+          tar -xf "postgresql-$VERSION.tar.bz2"
+          cd "postgresql-$VERSION"
+          export PATH="$RUNNER_TEMP/pg/bin:$PATH"
+          echo "$RUNNER_TEMP/pg/bin" >> "$GITHUB_PATH"
+          ./configure --prefix="$RUNNER_TEMP/pg" --enable-tap-tests --without-readline --without-icu
+          make -s -j4
+          make -s install
+          make -s -C contrib/pageinspect install
+          initdb -D "$RUNNER_TEMP/data" -A trust
+          pg_ctl -D "$RUNNER_TEMP/data" -l "$RUNNER_TEMP/postgres.log" -w start
+      - run: make
+        env:
+          PG_CFLAGS: -DUSE_ASSERT_CHECKING -Wall -Wextra -Werror -Wno-unused-parameter
+      - run: make install
+      - run: make installcheck
+      - if: failure() && hashFiles('regression.diffs') != ''
+        run: cat regression.diffs
+      - run: make prove_installcheck
+      - name: Analyze C sources with Clang
+        run: |
+          xcrun clang --analyze -Xanalyzer -analyzer-werror -Xanalyzer -analyzer-output=text \
+            -DUSE_ASSERT_CHECKING -I"$(pg_config --includedir-server)" \
+            -I"$(pg_config --includedir)" src/*.c
+  windows:
+    runs-on: windows-2022
+    if: ${{ !startsWith(github.ref_name, 'mac') }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ankane/setup-postgres@v1
+        with:
+          postgres-version: 14
+      - run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" && ^
+          nmake /NOLOGO /F Makefile.win && ^
+          nmake /NOLOGO /F Makefile.win install && ^
+          nmake /NOLOGO /F Makefile.win installcheck && ^
+          nmake /NOLOGO /F Makefile.win clean && ^
+          nmake /NOLOGO /F Makefile.win uninstall
+        shell: cmd
+      - if: failure() && hashFiles('regression.diffs') != ''
+        run: cat regression.diffs
+  i386:
+    if: ${{ !startsWith(github.ref_name, 'mac') && !startsWith(github.ref_name, 'windows') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install 32-bit PostgreSQL and build dependencies
+        run: |
+          docker build --platform linux/386 --network=host -t pgvector-i386 - <<'DOCKERFILE'
+          FROM debian:12
+          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+              build-essential libipc-run-perl postgresql-15 postgresql-server-dev-15 sudo
+          DOCKERFILE
+      - name: Compile and test in a 32-bit container
+        env:
+          PG_CFLAGS: -DUSE_ASSERT_CHECKING -Wall -Wextra -Werror -Wno-unused-parameter -Wno-sign-compare
+        run: |
+          docker run --rm -i --platform linux/386 -e PG_CFLAGS \
+            -v "$GITHUB_WORKSPACE:/src:ro" pgvector-i386 bash -se <<'SHELL'
+          cp -R /src /tmp/pgvector
+          cd /tmp/pgvector
+          service postgresql start
+          make
+          make install
+          chown -R postgres .
+          sudo -u postgres make installcheck || { cat regression.diffs; exit 1; }
+          sudo -u postgres make prove_installcheck
+          SHELL
+  valgrind:
+    if: ${{ !startsWith(github.ref_name, 'mac') && !startsWith(github.ref_name, 'windows') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ankane/setup-postgres-valgrind@v1
+        with:
+          postgres-version: 16
+          check-ub: yes
+      - run: make OPTFLAGS=""
+      - run: sudo --preserve-env=PG_CONFIG make install
+      - run: make installcheck
